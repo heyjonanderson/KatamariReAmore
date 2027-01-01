@@ -100,7 +100,8 @@ jobs:
         run: |
           sudo apt-get -qq install -y tesseract-ocr > /dev/null
           for f in out/*.png; do echo "== $f"; tesseract "$f" - --psm 11 2>/dev/null | grep -v '^\s*$'; done
-          for n in 1_import 3_back 4_again; do tesseract out/$n.png - --psm 11 2>/dev/null | grep -qi "decrypted" || { echo "$n: the import text is not there"; exit 1; }; done
+          python3 -c 'import struct; p = lambda n: struct.unpack(">II", open("out/%s.png" % n, "rb").read(24)[16:24]); a, b = p("4_again"), p("5_turned"); print(a, b); assert a == b[::-1], "the app does not turn with the device"'
+          for n in 1_import 3_back 4_again 5_turned; do tesseract out/$n.png - --psm 11 2>/dev/null | grep -qi "decrypted" || { echo "$n: the import text is not there"; exit 1; }; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
