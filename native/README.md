@@ -13,7 +13,7 @@ With `-DSDL_DIR=<SDL source folder>` SDL is built into the program. Keep the `re
 
 `katamari <pack or folder> S001 1` starts a stage right away. Modes: 0 Story, 1 Time Attack, 2 Exact Size, 3 Eternal.
 
-GitHub Actions builds all four platforms after every change (`native.yml`). The builds are under Artifacts on the page of a run.
+GitHub Actions builds all four platforms after every change (`native.yml`). The builds are under Artifacts on the page of a run. `release.yml` puts the Windows, Mac, and Linux versions on the [Releases page](https://github.com/heyjonanderson/KatamariReAmore/releases).
 
 ## Files
 

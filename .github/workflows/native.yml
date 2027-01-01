@@ -2,13 +2,17 @@
 name: Native builds
 on:
   workflow_dispatch:
+  workflow_call:   # release.yml
+    inputs:
+      desktop_only: { type: boolean, default: true }
+      version: { type: string, default: '' }
   push:
     branches: [main]
     paths: ['native/**', '.github/workflows/native.yml']
 permissions:
   contents: read
 concurrency:
-  group: native
+  group: native-${{ github.workflow }}
   cancel-in-progress: true
 jobs:
   desktop:
@@ -35,13 +39,16 @@ jobs:
           git clone -q --depth 1 -b release-3.4.8 https://github.com/libsdl-org/SDL "$RUNNER_TEMP/SDL"
           git init -q "$RUNNER_TEMP/quickjs" && cd "$RUNNER_TEMP/quickjs" && git fetch -q --depth 1 https://github.com/quickjs-ng/quickjs 664effea99bd2d0dcb22e7359e10c724dedf10f3 && git checkout -q FETCH_HEAD
       - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          cmake -S native -B build "-DSDL_DIR=$RUNNER_TEMP/SDL" "-DQUICKJS_DIR=$RUNNER_TEMP/quickjs" ${{ matrix.name == 'windows' && '-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_RC_COMPILER=windres' || '' }} ${{ matrix.name == 'mac' && '"-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0' || '' }}
+          V=$(echo "$VERSION" | tr -d '[:space:]' | sed -E 's/^[vV]?\.?//'); [[ "$V" =~ ^[0-9]+(\.[0-9]+)*$ ]] && V="-DAPP_VERSION=$V" || V=""
+          cmake -S native -B build $V "-DSDL_DIR=$RUNNER_TEMP/SDL" "-DQUICKJS_DIR=$RUNNER_TEMP/quickjs" ${{ matrix.name == 'windows' && '-G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_RC_COMPILER=windres' || '' }} ${{ matrix.name == 'mac' && '"-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0' || '' }}
           cmake --build build --parallel 4
       - name: Put it together
         run: |
-          mkdir -p out "pack/Katamari Re-Amore"
-          if [ "${{ matrix.name }}" = mac ]; then codesign --force --deep -s - "build/Katamari Re-Amore.app"; lipo -archs "build/Katamari Re-Amore.app/Contents/MacOS/Katamari Re-Amore"; ditto -c -k --keepParent "build/Katamari Re-Amore.app" out/KatamariReAmore-mac.zip; unzip -l out/KatamariReAmore-mac.zip
+          mkdir -p out "pack/Katamari Re-Amore"; cp LICENSE "pack/Katamari Re-Amore/"; cp release/desktop.txt "pack/Katamari Re-Amore/README.txt"
+          if [ "${{ matrix.name }}" = mac ]; then cp LICENSE "build/Katamari Re-Amore.app/Contents/Resources/"; codesign --force --deep -s - "build/Katamari Re-Amore.app"; lipo -archs "build/Katamari Re-Amore.app/Contents/MacOS/Katamari Re-Amore"; ditto -c -k --keepParent "build/Katamari Re-Amore.app" out/KatamariReAmore-mac.zip; unzip -l out/KatamariReAmore-mac.zip
           elif [ "${{ matrix.name }}" = windows ]; then strip build/katamari.exe; cp -r build/katamari.exe build/res "pack/Katamari Re-Amore/"; (cd pack && 7z a -bso0 ../out/KatamariReAmore-windows-x64.zip "Katamari Re-Amore"); 7z l out/KatamariReAmore-windows-x64.zip; objdump -p build/katamari.exe | grep "DLL Name"
           else strip build/katamari; cp -r build/katamari build/res "pack/Katamari Re-Amore/"; tar czf out/KatamariReAmore-linux-x64.tar.gz -C pack "Katamari Re-Amore"; tar tzf out/KatamariReAmore-linux-x64.tar.gz; ldd build/katamari; fi
           ls -la out
@@ -61,6 +68,7 @@ jobs:
           name: katamari-re-amore-${{ matrix.name }}
           path: out/*
   android:
+    if: ${{ !inputs.desktop_only }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:

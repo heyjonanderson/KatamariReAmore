@@ -1,6 +1,6 @@
 # Katamari Re-Amore
 
-A fan port of Katamari Amore, the 2011 iOS game (version 1.3.2). It runs in a browser on phones, tablets, and computers. Native versions for Windows, Mac, Linux, and Android are coming later.
+A fan port of Katamari Amore, the 2011 iOS game (version 1.3.2). It runs in a browser on phones, tablets, and computers, and as a program on Windows, Mac, and Linux. An Android app is coming later.
 
 All 18 stages, the three extra stages, and every mode are playable, in English, French, German, Italian, Spanish, and Japanese.
 
@@ -17,6 +17,16 @@ If you've misplaced your copy, I'm sure someone on the INTERNET has ARCHIVEd it.
 3. Press Play.
 
 The game is built on your device and nothing is uploaded. You only do this once per browser.
+
+### Desktop versions
+
+Download yours from the [Releases page](https://github.com/heyjonanderson/KatamariReAmore/releases/latest), unpack it, start it, and drop your IPA on the window. They work offline and keep their own records, apart from the browser.
+
+- **Windows:** start `katamari.exe`. If Windows shows a blue warning, click More info, then Run anyway.
+- **Mac:** macOS 11 or later. macOS blocks the app the first time. Go to System Settings > Privacy & Security and click Open Anyway.
+- **Linux and Steam Deck:** start `katamari`. It is built for x64.
+
+Keep the `res` folder next to the program on Windows and Linux.
 
 ### Full screen
 
@@ -53,8 +63,8 @@ Clear a stage in Story to open the next one. Each pack also has an extra stage (
 | Restart | R | Pause menu |
 | Sound on or off | M | Pause menu |
 | Menus | Arrows or WASD, Enter, and Esc | Tap |
-| Full screen (native only) | F11 or Alt+Enter, or the button on the stage pack screen | |
-| Quit (native only) | Alt+F4, or Quit Game on the stage pack screen or in the pause menu | |
+| Full screen (desktop versions) | F11 or Alt+Enter, or the button on the stage pack screen | |
+| Quit (desktop versions) | Alt+F4, Cmd+Q on a Mac, or Quit Game on the stage pack screen or in the pause menu | |
 
 During either look, steer or move the mouse to turn the view. The mouse wheel, dash, and U-turn zoom. The katamari stays put, but the clock keeps running. Classic has neither.
 

@@ -1,0 +1,14 @@
+Katamari Re-Amore
+
+1. Unzip the whole folder. The program needs the res folder beside it.
+2. Start it: katamari.exe on Windows, katamari on Linux.
+   Windows may show a blue warning, because the program is not signed. Click More info, then Run anyway.
+3. Drop your decrypted IPA (version 1.3.2) on the window, or click to choose it. This takes about 20 seconds and happens once.
+
+The IPA is often named jp.co.bandainamcogames.NBGI0069-iOS4.3-(Clutch-2.0.4).ipa
+
+Your records, settings, and the game data are in
+  Windows: %APPDATA%\KatamariReAmore
+  Linux:   ~/.local/share/KatamariReAmore
+
+Controls and options: https://github.com/heyjonanderson/KatamariReAmore

@@ -113,6 +113,7 @@ Royal Look and Prince Look: hold it, then steer or move the mouse. The wheel, da
 Gamepad: the two sticks are the two sides of the ball, flick both up and down to dash, press both sticks in to turn around=게임패드: 두 스틱이 공의 양쪽입니다. 둘을 위아래로 튕기면 대시, 둘 다 누르면 뒤돌기
 No harm=피해 없음
 Pac-Man ghosts and Galaga bullets=팩맨 유령과 갤러그 총알
+The file is often named:=흔한 파일 이름:
 The file this was made with:=이 이식에 사용한 파일:
 If you’ve misplaced your copy, I’m sure someone on the INTERNET has ARCHIVEd it.=파일을 잃어버렸다면, INTERNET의 누군가가 분명 ARCHIVE해 두었을 거예요.
 Options=옵션

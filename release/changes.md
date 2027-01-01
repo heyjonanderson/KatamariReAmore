@@ -1,3 +1,7 @@
+## v1.2.0
+- The first desktop versions, for Windows, Mac, and Linux
+- They have the same stages, modes, and options as the web version, plus full screen, and they work offline
+
 ## v1.1.0
 - New option: One-stick control for gamepads, in Options under Controls. Either stick rolls and steers, like the stick on a touch screen
 - The note on a locked extra stage names the right stage and mode

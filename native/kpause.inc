@@ -122,7 +122,7 @@ static void screenOptions(KUi *U, int over) {
 }
 
 /* ---- the menu ---- */
-void kui_report(const KUi *U, const KPlay *P, char *o, size_t n) { char d[40]; const KSim *S = P->S; khud_size(S->diam, d, sizeof d); snprintf(o, n, "Katamari Re-Amore (native) report\nstage: %s  mode: %d  language: %s  set: %d\ntime: %.1f s  size: %s  picked: %d\npos: %.1f, %.1f, %.1f  window: %d x %d", P->stage, P->mode, KLANG_ID[kstr_lang(U->K)], preset(U), S->frame / 30.0, d, S->picked, S->pos[0], S->pos[1], S->pos[2], U->pw, U->ph); }
+void kui_report(const KUi *U, const KPlay *P, char *o, size_t n) { char d[40]; const KSim *S = P->S; khud_size(S->diam, d, sizeof d); snprintf(o, n, "Katamari Re-Amore " APP_VERSION " (native) report\nstage: %s  mode: %d  language: %s  set: %d\ntime: %.1f s  size: %s  picked: %d\npos: %.1f, %.1f, %.1f  window: %d x %d", P->stage, P->mode, KLANG_ID[kstr_lang(U->K)], preset(U), S->frame / 30.0, d, S->picked, S->pos[0], S->pos[1], S->pos[2], U->pw, U->ph); }
 static void screenPause(KUi *U, const KPlay *P) {
   static const char *const ASK[3] = { "Restart", "", "Back to Stage Select" }; const char *l[9]; int id[9], n = 0, i, main = U->pauseOpt == PM_MAIN; double a = main ? fmin(1, U->t / 0.2) : 1; char s[400];
   if (tabHit(U, 118, 45)) { se(U, "KD_SE_common_02"); U->paused = 0; return; }

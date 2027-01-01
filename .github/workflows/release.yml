@@ -1,4 +1,4 @@
-# Run workflow with a version such as v1.0.0: the browser version as a download on the Releases page, with release/notes.md and the version's part of release/changes.md. No game files are in it
+# Run workflow with a version such as v1.0.0: builds the Windows, Mac, and Linux versions, then puts them and the browser version on the Releases page, with release/notes.md and the version's part of release/changes.md. No game files are in them
 name: Release
 on:
   workflow_dispatch:
@@ -9,7 +9,13 @@ on:
 permissions:
   contents: write
 jobs:
-  web:
+  desktop:
+    uses: ./.github/workflows/native.yml
+    with:
+      desktop_only: true
+      version: ${{ inputs.version }}
+  release:
+    needs: desktop
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -18,6 +24,11 @@ jobs:
         run: |
           node tools/make_release.js "Katamari Re-Amore" && cp LICENSE "Katamari Re-Amore/"
           zip -qr KatamariReAmore-web.zip "Katamari Re-Amore"; unzip -l KatamariReAmore-web.zip; ! unzip -l KatamariReAmore-web.zip | grep -iE "\.(caf|kpk|ipa|dat)$"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: katamari-re-amore-*
+          path: desktop
+          merge-multiple: true
       - name: Put it on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
@@ -27,4 +38,5 @@ jobs:
           [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$VERSION is not a version such as v1.0.0"; exit 1; }
           awk -v v="## $VERSION" '$0 == v { on = 1; next } /^## / { on = 0 } on && NF' release/changes.md > new.txt
           { if [ -s new.txt ]; then echo "**New in $VERSION**"; echo; cat new.txt; echo; fi; cat release/notes.md; } > notes.txt
-          gh release create "$VERSION" KatamariReAmore-web.zip --target "$GITHUB_SHA" --latest --title "Katamari Re-Amore $VERSION" --notes-file notes.txt
+          ls -la desktop
+          gh release create "$VERSION" desktop/KatamariReAmore-windows-x64.zip desktop/KatamariReAmore-mac.zip desktop/KatamariReAmore-linux-x64.tar.gz KatamariReAmore-web.zip --target "$GITHUB_SHA" --latest --title "Katamari Re-Amore $VERSION" --notes-file notes.txt
