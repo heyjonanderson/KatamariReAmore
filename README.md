@@ -22,8 +22,8 @@ The game is built on your device and nothing is uploaded. You only do this once 
 
 On a phone or tablet, add the game to your home screen. It opens without the browser's bars and works offline.
 
-- **iPhone and iPad:** do this before you import. Open the game page in Safari, tap Share, then Add to Home Screen. Open the game from its new icon and import your IPA there. The app keeps its own import and records, apart from the browser.
-- **Android:** open the game page in Chrome, then choose Add to Home screen or Install app in the menu.
+- **iPhone and iPad:** do this before you import. Open the game page in Safari, tap Share, then Add to Home Screen. Open the game from its new icon and import your IPA there. The app keeps its own import and records, apart from the browser. Removing the icon deletes both.
+- **Android:** open the game page in Chrome, then choose Add to Home screen or Install app in the menu. The app uses the same import and records as Chrome.
 - **Computer:** press F11, or Control+Command+F on a Mac.
 
 ## How to play
@@ -53,7 +53,8 @@ Clear a stage in Story to open the next one. Each pack also has an extra stage (
 | Restart | R | Pause menu |
 | Sound on or off | M | Pause menu |
 | Menus | Arrows or WASD, Enter, and Esc | Tap |
-| Full screen (native only) | F11 | |
+| Full screen (native only) | F11 or Alt+Enter, or the button on the stage pack screen | |
+| Quit (native only) | Alt+F4, or Quit Game on the stage pack screen or in the pause menu | |
 
 During either look, steer or move the mouse to turn the view. The mouse wheel, dash, and U-turn zoom. The katamari stays put, but the clock keeps running. Classic has neither.
 

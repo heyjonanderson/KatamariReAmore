@@ -10,13 +10,14 @@
   button, .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 22px; background: var(--go); color: #2b1b00; cursor: pointer; text-decoration: none; display: inline-block; } button.q { background: transparent; color: var(--mut); font-weight: 400; text-decoration: underline; padding: 12px 8px; }
   #logo { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto 22px; filter: drop-shadow(0 0 14px #c9a8ff99); }
   #lang { float: right; font: inherit; font-size: 14px; color: var(--fg); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin: 0 0 12px 12px; } h1 { clear: right; }
-  #ios { margin: 0 0 18px; padding: 16px 20px; border: 1px solid var(--line); } #ios p { margin: 4px 0 8px; font-size: 15px; } #ios ol { margin: 0; padding-left: 22px; }
+  #ios, #droid { margin: 0 0 18px; padding: 16px 20px; border: 1px solid var(--line); } #ios p, #droid p { margin: 4px 0 8px; font-size: 15px; } #ios ol { margin: 0; padding-left: 22px; }
   #err { color: var(--bad); } ul { margin: 14px 0 0; padding-left: 20px; color: var(--mut); font-size: 14px; } code { font-size: 13px; color: var(--fg); overflow-wrap: anywhere; } [hidden] { display: none !important; }
 </style></head><body><main>
   <img id="logo" src="art/nonny/TITLE_RE.png" alt="Katamari Re-Amore" width="504" height="88">
   <select id="lang" aria-label="Language"></select>
   <h1>Add your copy of Katamari Amore</h1>
-  <div id="ios" class="box" hidden><b>Full screen on iPhone and iPad</b><p>Do this before you import. The app keeps its own import and records, apart from this browser.</p><ol><li>Tap Share, then Add to Home Screen.</li><li>Open the game from its new icon and import your IPA there.</li></ol></div>
+  <div id="ios" class="box" hidden><b>Full screen on iPhone and iPad</b><p>Do this before you import. The app keeps its own import and records, apart from this browser. Removing the icon deletes both.</p><ol><li>Tap Share, then Add to Home Screen.</li><li>Open the game from its new icon and import your IPA there.</li></ol></div>
+  <div id="droid" class="box" hidden><b>Install it on Android</b><p>The game gets its own icon and runs without the browser’s bars. It uses the same import and records as this browser.</p><p id="drHow">Open the browser’s menu, then tap Add to Home screen or Install app.</p><button id="drGo" hidden>Install</button></div>
   <div id="sPick"><p>This page builds the game from your own copy of the iOS app, version 1.3.2. It happens on this device. The file is not uploaded.</p>
     <label id="drop"><b>Drop your decrypted IPA here</b><span>or tap to choose the file</span><input type="file" id="file" accept=".ipa,.zip,application/octet-stream,application/zip"></label>
     <p id="err" role="alert" hidden style="margin-top:14px"></p>
@@ -24,27 +25,31 @@
   <div id="sWork" class="box" hidden><b id="step">Reading the file</b><div id="bar"><div id="fill"></div></div><p style="margin:0">Keep this page open.</p></div>
   <div id="sDone" class="box" hidden><p id="sum" style="color:var(--fg)"></p><a class="btn" href="menu.html">Play</a> <button class="q" id="wipe">Remove the game from this browser</button></div>
 </main>
-<script src="lang.js?v=27"></script>
-<script src="pack.js?v=12"></script>
+<script src="lang.js?v=29"></script>
+<script src="pack.js?v=13"></script>
 <script>
 // an iPhone or an iPad (which calls itself a Mac) in the browser, not opened from the home screen: there the bars stay, and what is imported here is not seen from the home screen
 const IOS = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !navigator.standalone && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-const $ = id => document.getElementById(id), tr = KLang.tr, NAMES = [['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['es', 'Español'], ['ja', '日本語']].concat(KLang.korean ? [['ko', '한국어']] : []), show = id => { for (const s of ['sPick', 'sWork', 'sDone']) $(s).hidden = s !== id; $('ios').hidden = !IOS || id === 'sWork'; };
+// Android: there the installed game shares the import with the browser, so it can be done before or after
+const DROID = /Android/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+const $ = id => document.getElementById(id), tr = KLang.tr, NAMES = [['en', 'English'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['es', 'Español'], ['ja', '日本語']].concat(KLang.korean ? [['ko', '한국어']] : []), show = id => { for (const s of ['sPick', 'sWork', 'sDone']) $(s).hidden = s !== id; $('ios').hidden = !IOS || id === 'sWork'; $('droid').hidden = !DROID || id === 'sWork'; };
 for (const [c, n] of NAMES) { const o = document.createElement('option'); o.value = c; o.textContent = n; $('lang').appendChild(o); }
 try { $('lang').value = localStorage.getItem('kl_lang') || 'en'; } catch (e) {}
-if (!$('lang').value) $('lang').value = 'en'; const paint = () => { document.documentElement.lang = $('lang').value; KLang.dom(document.body); }; paint(); $('ios').hidden = !IOS; let lastErr = '', lastMb = 0;
-$('lang').onchange = () => { try { localStorage.setItem('kl_lang', $('lang').value); } catch (e) {} if ($('lang').value === 'ko' && !window.KKo) { const k = document.createElement('script'); k.src = 'ko.js?v=20'; k.onload = () => $('lang').onchange(); document.head.appendChild(k); } paint(); if (lastErr) $('err').textContent = tr(lastErr); if (lastMb) $('sum').textContent = tr('Ready. {0} MB saved in this browser.', lastMb); };
+if (!$('lang').value) $('lang').value = 'en'; const paint = () => { document.documentElement.lang = $('lang').value; KLang.dom(document.body); }; paint(); $('ios').hidden = !IOS; $('droid').hidden = !DROID; let lastErr = '', lastMb = 0;
+$('lang').onchange = () => { try { localStorage.setItem('kl_lang', $('lang').value); } catch (e) {} if ($('lang').value === 'ko' && !window.KKo) { const k = document.createElement('script'); k.src = 'ko.js?v=22'; k.onload = () => $('lang').onchange(); document.head.appendChild(k); } paint(); if (lastErr) $('err').textContent = tr(lastErr); if (lastMb) $('sum').textContent = tr('Ready. {0} MB saved in this browser.', lastMb); };
 function fail(t) { lastErr = t; show('sPick'); $('err').textContent = tr(t); $('err').hidden = false; }
 function take(f) {
   if (!f) return; $('err').hidden = true; if (typeof DecompressionStream === 'undefined' || typeof indexedDB === 'undefined') { fail('This browser is too old for the import. Please update it.'); return; }
   show('sWork'); KPack.KStore.drop(); $('fill').style.width = '0'; $('step').textContent = tr('Reading the file'); try { localStorage.removeItem('kimport'); } catch (e) {} if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  const w = new Worker('import_worker.js?v=8');
+  const w = new Worker('import_worker.js?v=9');
   w.onerror = e => { w.terminate(); console.error(e.message); fail('The import stopped. Please try again.'); };
   w.onmessage = e => { const m = e.data; if (m.error) { w.terminate(); fail(m.error); return; }
     if (m.ok) { w.terminate(); try { localStorage.setItem('kimport', '1'); } catch (q) {} done(m); return; } $('step').textContent = tr(m.step); $('fill').style.width = (100 * m.done / m.total) + '%'; };
   w.postMessage(f);
 }
 function done(m) { lastMb = m.mb; $('sum').textContent = tr('Ready. {0} MB saved in this browser.', m.mb); show('sDone'); }
+// where the browser offers it, a button in place of the words
+addEventListener('beforeinstallprompt', e => { if (!DROID) return; e.preventDefault(); $('drHow').hidden = true; $('drGo').hidden = false; $('drGo').onclick = async () => { e.prompt(); const r = await e.userChoice; $('drGo').hidden = true; if (r.outcome !== 'accepted') $('drHow').hidden = false; }; }); addEventListener('appinstalled', () => { $('droid').style.display = 'none'; });
 $('file').onchange = e => { take(e.target.files[0]); e.target.value = ''; };
 for (const ev of ['dragover', 'dragenter']) addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }); for (const ev of ['dragleave', 'drop']) addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }); addEventListener('drop', e => { if (!$('sPick').hidden) take(e.dataTransfer.files[0]); });
 $('wipe').onclick = async () => { try { localStorage.removeItem('kimport'); KPack.KStore.drop(); await KPack.KStore.clear(); } catch (e) {} show('sPick'); };

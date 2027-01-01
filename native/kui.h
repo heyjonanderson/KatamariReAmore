@@ -35,6 +35,7 @@ void kui_options(const KUi *U, KPlay *P);                                      /
 int  kui_covers(const KUi *U);                                                 /* 1 when the stage behind it is not visible */
 unsigned kui_picture(KDraw *D, const char *res, const char *name);             /* a picture from the folder res */
 int  kui_draw(KUi *U, KPlay *P, int w, int h, double dt);                      /* the whole screen, or what goes over a run. Returns a KC_ command */
+void kui_window(KUi *U, int full);                                             /* 1 in full screen, 0 in a window, -1 on a phone or tablet: there is no switch for it and no Quit Game */
 void kui_report(const KUi *U, const KPlay *P, char *out, size_t n);             /* the text of a bug report; for KC_REPORT, which puts it on the clipboard */
 int  kui_bound(const KUi *U, int act, int slot);                               /* slot 0 and 1: keys, 2 and 3: gamepad. KB_EMPTY: none */
 int  kui_boundTo(const KUi *U, int v, int pad);                                /* what it does, or -1 */

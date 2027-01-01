@@ -108,7 +108,7 @@ const extraOpen = p => { const c = albCol(); return !!(c.extra && c.extra[p - 1]
 function extraCard(p, say) {
   KT.setPack(p); const open = extraOpen(p), d = node('div', 'wcard x' + p + (open ? '' : ' off')), b = node('button', 'xart'), name = KT.group('STAGE_NAME')[6] || 'Extra Stage ' + p; b.setAttribute('aria-label', name); b.append(node('i', 'xpic'));
   if (!open) { const k = node('div', 'xlock'), t = node('p', '', (KT.group('PACK_STAGE')[14] || '').replace(/\s*\n\s*/g, KT.lang === 'ja' ? '' : ' ').trim()); k.append(node('i', 'ic lock'), t); b.append(k); } else if (score(p)) b.append(node('div', 'best', tr('best') + ' ' + score(p)));
-  b.onclick = () => { if (!open) { say(tr('Find the mini-game item in stage {0} of this pack.', [2, 4, 5][p - 1])); return; } KSnd.se('KD_SE_common_00'); pack = p; briefExtra(); };
+  b.onclick = () => { if (!open) { say(tr('Find the mini-game item in stage 2 of this pack, in Story mode.')); return; } KSnd.se('KD_SE_common_00'); pack = p; briefExtra(); };
   d.append(b, node('div', 'wname', name)); return d;
 }
 // the button that opens every stage, on the stage screen and on the one of the extra stages

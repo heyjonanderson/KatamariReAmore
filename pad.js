@@ -45,8 +45,8 @@
     const rootEl = navRootFn && navRootFn(); if (!rootEl) { setFocus(null); return; }
     const list = targets(rootEl); if (!list.length) return;
     if (!focusEl || !list.includes(focusEl)) { setFocus(list[0]); return; }
-    const c = r => [r.left + r.width / 2, r.top + r.height / 2], [fx, fy] = c(focusEl.getBoundingClientRect()); let best = null, bs = 1e9;
-    for (const el of list) { if (el === focusEl) continue; const [x, y] = c(el.getBoundingClientRect()), ax = x - fx, ay = y - fy, along = ax * dx + ay * dy; if (along <= 2) continue; const across = Math.abs(ax * dy) + Math.abs(ay * dx), s = along + across * 2; if (s < bs) { bs = s; best = el; } }
+    const c = r => [r.left + r.width / 2, r.top + r.height / 2], f = focusEl.getBoundingClientRect(), [fx, fy] = c(f); let best = null, bs = 1e9;
+    for (const el of list) { if (el === focusEl) continue; const r = el.getBoundingClientRect(), [x, y] = c(r), ax = x - fx, ay = y - fy, along = ax * dx + ay * dy; if (along <= 2) continue; const across = Math.abs(ax * dy) + Math.abs(ay * dx), gap = dx ? Math.max(0, r.top - f.bottom, f.top - r.bottom) : Math.max(0, r.left - f.right, f.left - r.right), over = Math.max(0, dx > 0 ? f.right - r.left : dx < 0 ? r.right - f.left : dy > 0 ? f.bottom - r.top : r.bottom - f.top), s = along + 2 * (Math.min(across, gap + across / 2) + over);   /* counted from the edges: a tall card beside a small one is straight ahead, a button above it that reaches a little farther is not */ if (s < bs) { bs = s; best = el; } }
     if (best) setFocus(best);
   }
   function press() {

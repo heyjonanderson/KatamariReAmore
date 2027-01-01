@@ -16,7 +16,7 @@
     if (SHELL) { const K = SHELL.KShell; ctx = K.ctx && K.ctx.state !== 'closed' ? K.ctx : K.make(); } else ctx = new AC(); master = ctx.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ctx.destination);
     bgmGain = ctx.createGain(); bgmGain.gain.value = BGMV(); bgmGain.connect(master); seGain = ctx.createGain(); seGain.gain.value = 0.9 * vol.sfx / 10; seGain.connect(master);
     // where the browser lets a page play at once (the page before it was tapped), the music does not wait for the next key or tap
-    ctx.onstatechange = () => settle(); setTimeout(settle, 0); return ctx;
+    ctx.onstatechange = () => { if (started && ctx && ctx.state !== 'running' && ctx.state !== 'closed' && root.document && !root.document.hidden) { started = false; revive(); } else settle(); }; setTimeout(settle, 0); return ctx;
   }
   // The shortest sounds (under 0.2 s) are plain WAV: Firefox on Android gave no sound for the 0.1 s Pac-Man dot sounds as AAC
   const WAVS = new Set(['galaga_21', 'KD_SE_oujih_00', 's11', 's12', 'KD_SE_common_00', 'KD_SE_common_02', 'KD_SE_game_02', 'galaga_04']);
@@ -126,6 +126,14 @@
   if (root.document) root.document.addEventListener('visibilitychange', () => {
     if (!ctx || ctx.state === 'closed') return;
     if (root.document.hidden) { for (const e of els.values()) if (e && !e.el.paused) { e.el.pause(); slept.add(e.el); } started = false; try { ctx.suspend(); } catch (e) { } }
-    else { started = false; start(); } });
+    else { started = false; revive(); } });
+  // Back in front: an iPad is often not ready to play yet, refuses, and says nothing later, or it says it plays while its clock stands still. So it is asked again a few times, until the clock runs
+  let reviver = null; const TRY = [150, 400, 800, 1500, 2500, 4000];
+  function revive() {
+    clearTimeout(reviver); let i = 0, was = -1; const go = () => {
+      if (!ctx || ctx.state === 'closed' || root.document.hidden) return; const on = ctx.state === 'running', now = ctx.currentTime;
+      if (on && was >= 0 && now > was) { settle(); return; } if (on && was >= 0) { started = false; try { ctx.suspend().then(start, start); } catch (e) { } was = -1; } else { start(); was = ctx.state === 'running' ? now : -1; }
+      if (i < TRY.length) reviver = setTimeout(go, TRY[i++]); }; go();
+  }
   root.KSnd = { tap: () => master, info: () => (ctx ? ctx.state : 'none') + (started ? ', on' : ', off') + (SHELL ? ', outer page, made ' + SHELL.KShell.made : ''), ready: async ns => { if (ensure()) for (const n of ns) await load(n); }, duck, setVol, vol: k => vol[k], bgm, talk, preBgm: ns => { if (ensure()) (async () => { for (const n of ns) { if (streamOf(n)) continue; if (PLAIN.has(n)) await load(n); else { await load(n + '_A'); await load(n + '_B'); } } })(); }, stopBgm, stopJingles, stopSe, se, start, setMuted, isMuted: () => muted, preload: names => { if (ensure()) names.forEach(load); } };
 })(typeof window !== 'undefined' ? window : globalThis);

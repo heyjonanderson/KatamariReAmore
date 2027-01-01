@@ -51,17 +51,17 @@ for (const e of ['contextmenu', 'selectstart', 'dragstart']) document.addEventLi
 for (const e of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(e, ev => ev.preventDefault(), { passive: false });
 let lastTE = 0; document.addEventListener('touchend', ev => { const n = Date.now(); if (n - lastTE < 350 && !(ev.target.closest && ev.target.closest('#pause, #res, #kin'))) ev.preventDefault(); lastTE = n; }, { passive: false });
 </script>
-<script src="pack.js?v=12"></script>
-<script src="lang.js?v=27"></script>
+<script src="pack.js?v=13"></script>
+<script src="lang.js?v=29"></script>
 <script src="load.js?v=51"></script>
-<script src="audio.js?v=74"></script>
+<script src="audio.js?v=75"></script>
 <script src="text.js?v=62"></script>
 <script src="sim.js?v=79"></script>
 <script src="pacman.js?v=53"></script>
 <script src="galaga.js?v=57"></script>
-<script src="pad.js?v=14"></script>
+<script src="pad.js?v=15"></script>
 <script src="thumb.js?v=4"></script>
-<script src="uprez.js?v=3"></script>
+<script src="uprez.js?v=4"></script>
 <script src="options.js?v=3"></script>
 <script src="game.js?v=155"></script>
 <script src="pause.js?v=18"></script>
